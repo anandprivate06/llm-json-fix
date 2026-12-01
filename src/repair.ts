@@ -103,6 +103,8 @@ interface ParserOptions {
   partial: boolean;
 }
 
+const DEFAULT_MAX_LENGTH = 10_000_000;
+
 const MISSING: unique symbol = Symbol("missing");
 type Parsed = unknown | typeof MISSING;
 
@@ -644,9 +646,16 @@ function stripBom(text: string): { text: string; had: boolean } {
 
 const FENCE_RE = /(```|~~~)[ \t]*([^\n`]*)\r?\n([\s\S]*?)(?:\1|$)/g;
 
-/** Returns the end (exclusive) of the bracketed span starting at `start`, or the text length if unbalanced. */
+/** Bracket depth beyond which `spanEnd` stops tracking and treats the rest of the input as one span. */
+const MAX_SPAN_DEPTH = 512;
+
+/**
+ * Returns the end (exclusive) of the bracketed span starting at `start`, or the
+ * text length if it is unbalanced or nests deeper than `MAX_SPAN_DEPTH`.
+ * Runs in O(end - start).
+ */
 function spanEnd(s: string, start: number): number {
-  const stack: string[] = [];
+  let depth = 0;
   let inString = false;
   for (let k = start; k < s.length; k++) {
     const c = s[k];
@@ -656,10 +665,10 @@ function spanEnd(s: string, start: number): number {
       continue;
     }
     if (c === '"') inString = true;
-    else if (c === "{" || c === "[") stack.push(c);
-    else if (c === "}" || c === "]") {
-      stack.pop();
-      if (stack.length === 0) return k + 1;
+    else if (c === "{" || c === "[") {
+      if (++depth > MAX_SPAN_DEPTH) return s.length;
+    } else if (c === "}" || c === "]") {
+      if (--depth === 0) return k + 1;
     }
   }
   return s.length;
@@ -676,7 +685,10 @@ export interface Extraction {
  * bracketed span in the text. Returns the input unchanged if it already
  * starts with a JSON value.
  */
-export function extractJson(input: string): Extraction {
+export function extractJson(input: string, maxLength = DEFAULT_MAX_LENGTH): Extraction {
+  if (input.length > maxLength) {
+    throw new JsonRepairError(`Input is longer than maxLength (${maxLength} characters)`);
+  }
   const trimmed = input.trim();
   const first = trimmed[0];
   if (first === "{" || first === "[") return { text: trimmed };
@@ -697,13 +709,15 @@ export function extractJson(input: string): Extraction {
 
   // 2. Longest bracketed span in the surrounding prose.
   let best: { start: number; end: number } | undefined;
+  // Single linear pass: every top-level span is scanned once, then we jump past it.
+  // Brackets inside a span are nested in it (so shorter) and never need their own scan.
   for (let k = 0; k < input.length; k++) {
     const c = input[k];
     if (c !== "{" && c !== "[") continue;
-    if (best && k < best.end) continue; // nested inside the current best
     const end = spanEnd(input, k);
     if (!best || end - k > best.end - best.start) best = { start: k, end };
     if (end >= input.length) break;
+    k = end - 1;
   }
   if (best) return { text: input.slice(best.start, best.end), code: "extracted_from_text" };
   return { text: trimmed };
@@ -737,7 +751,7 @@ interface InternalOptions extends RepairOptions {
 /** @internal Shared implementation for `repairJson` and the streaming parser. */
 export function repairInternal(text: string, options: InternalOptions = {}): RepairResult {
   if (typeof text !== "string") throw new TypeError("repairJson expects a string");
-  const maxLength = options.maxLength ?? 10_000_000;
+  const maxLength = options.maxLength ?? DEFAULT_MAX_LENGTH;
   if (text.length > maxLength) {
     throw new JsonRepairError(`Input is longer than maxLength (${maxLength} characters)`);
   }
@@ -771,7 +785,7 @@ export function repairInternal(text: string, options: InternalOptions = {}): Rep
   let body = bom.text;
   let extracted = false;
   if (options.extract !== false) {
-    const ex = extractJson(body);
+    const ex = extractJson(body, maxLength);
     body = ex.text;
     if (ex.code) {
       extracted = true;

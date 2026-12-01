@@ -104,3 +104,45 @@ describe("extractJson", () => {
     expect(extractJson('Result: {"a": [1, 2').text).toBe('{"a": [1, 2');
   });
 });
+
+describe("pathological input (regression: quadratic extraction)", () => {
+  // Untrusted LLM output must not be able to burn CPU. Each case is ~200 KB.
+  const longBest = `[${"1,".repeat(60_000)}]`;
+  const cases: [string, string][] = [
+    ["100k open brackets", "[".repeat(100_000)],
+    ["100k open brackets after prose", `x ${"[".repeat(100_000)}`],
+    ['20k {"a":[ repeats', '{"a":['.repeat(20_000)],
+    ['20k {"a":[ repeats after prose', `Here: ${'{"a":['.repeat(20_000)}`],
+    // Old code re-scanned every nested bracket of a span that was not the best one: O(n^2).
+    [
+      "deep balanced nest after a longer span",
+      `x ${longBest} ${"[".repeat(20_000)}${"]".repeat(20_000)} end`,
+    ],
+    [
+      "nested object chain after a longer span",
+      `x ${longBest} ${'{"a":'.repeat(8_000)}1${"}".repeat(8_000)} end`,
+    ],
+    ["many short spans", `x ${"[]{}".repeat(50_000)}`],
+    ["alternating open/close noise", `x ${"[{]".repeat(70_000)}`],
+  ];
+
+  it.each(cases)("%s finishes quickly", (_name, input) => {
+    const start = performance.now();
+    extractJson(input);
+    try {
+      repairJson(input);
+    } catch (err) {
+      expect(err).toBeInstanceOf(JsonRepairError);
+    }
+    expect(performance.now() - start).toBeLessThan(200);
+  });
+
+  it("caps bracket depth during extraction", () => {
+    const input = `note ${"[".repeat(1_000)}1${"]".repeat(1_000)} end`;
+    expect(extractJson(input).text.endsWith(" end")).toBe(true);
+  });
+
+  it("enforces maxLength in extractJson", () => {
+    expect(() => extractJson("x [1]", 3)).toThrow(/maxLength/);
+  });
+});

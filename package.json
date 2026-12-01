@@ -1,0 +1,70 @@
+{
+  "name": "@anandprivate06/llm-json-fix",
+  "version": "0.1.0",
+  "description": "Repair, validate and re-prompt for broken JSON produced by LLMs. Extracts JSON from prose and markdown fences, fixes common syntax errors and truncation, validates with JSON Schema (ajv) or Zod, and retries with precise fix-up prompts.",
+  "keywords": [
+    "llm",
+    "json",
+    "repair",
+    "json-repair",
+    "json-schema",
+    "zod",
+    "ai",
+    "openai",
+    "anthropic",
+    "gemini",
+    "structured-output",
+    "streaming"
+  ],
+  "license": "Apache-2.0",
+  "author": "Anand Mishra",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "llm-json-fix": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "test": "vitest run",
+    "prepublishOnly": "npm run lint && npm run typecheck && npm test && npm run build"
+  },
+  "peerDependencies": {
+    "zod": ">=3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "zod": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "ajv": "^8.20.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@types/node": "^20.19.0",
+    "typescript": "^5.9.0",
+    "vitest": "^4.1.12",
+    "zod": "^4.0.0"
+  }
+}

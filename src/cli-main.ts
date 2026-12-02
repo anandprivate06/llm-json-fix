@@ -11,7 +11,7 @@ export interface CliIO {
   stderr: (text: string) => void;
 }
 
-export const HELP = `Usage: llm-json-fix [file] [options]
+export const HELP = `Usage: mendjson [file] [options]
 
 Repairs broken JSON from an LLM and prints it as valid JSON.
 Reads from stdin when no file is given.
@@ -78,7 +78,7 @@ export async function runCli(argv: string[], io: CliIO, version = "0.0.0"): Prom
   try {
     args = parseArgs(argv);
   } catch (err) {
-    io.stderr(`llm-json-fix: ${(err as Error).message}\n\n${HELP}`);
+    io.stderr(`mendjson: ${(err as Error).message}\n\n${HELP}`);
     return 1;
   }
   if (args.help) {
@@ -98,7 +98,7 @@ export async function runCli(argv: string[], io: CliIO, version = "0.0.0"): Prom
   if (args.partial) {
     const r = parsePartialJson(input);
     if (r.value === undefined) {
-      io.stderr("llm-json-fix: no JSON value found yet\n");
+      io.stderr("mendjson: no JSON value found yet\n");
       return 1;
     }
     value = r.value;
@@ -116,7 +116,7 @@ export async function runCli(argv: string[], io: CliIO, version = "0.0.0"): Prom
       }
     } catch (err) {
       if (err instanceof JsonRepairError) {
-        io.stderr(`llm-json-fix: ${err.message}\n`);
+        io.stderr(`mendjson: ${err.message}\n`);
         return 1;
       }
       throw err;
@@ -128,12 +128,12 @@ export async function runCli(argv: string[], io: CliIO, version = "0.0.0"): Prom
     try {
       schema = JSON.parse(await io.readFile(args.schema)) as JsonSchema;
     } catch (err) {
-      io.stderr(`llm-json-fix: cannot read schema ${args.schema}: ${(err as Error).message}\n`);
+      io.stderr(`mendjson: cannot read schema ${args.schema}: ${(err as Error).message}\n`);
       return 1;
     }
     const v = validate(value, schema);
     if (!v.ok) {
-      io.stderr(`llm-json-fix: schema validation failed:\n${formatIssues(v.errors)}\n`);
+      io.stderr(`mendjson: schema validation failed:\n${formatIssues(v.errors)}\n`);
       return 2;
     }
   }

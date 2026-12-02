@@ -1,16 +1,16 @@
-# llm-json-fix
+# mendjson
 
 **Repair, validate and re-prompt for the broken JSON that LLMs return.**
 
 ````ts
-import { repairJson } from "@anandprivate06/llm-json-fix";
+import { repairJson } from "mendjson";
 
 repairJson("Sure! ```json\n{name: 'Ada', admin: True, tags: ['x',],\n```").value;
 // => { name: "Ada", admin: true, tags: ["x"] }
 ````
 
-> Package name: `@anandprivate06/llm-json-fix` (the unscoped name `llm-json-fix` is already taken on npm).
-> Not published to npm yet; until the first release, install from GitHub: `npm i github:anandprivate06/llm-json-fix`. The CLI command is `llm-json-fix`.
+> Package name: `mendjson` (the unscoped name `mendjson` is already taken on npm).
+> Not published to npm yet; until the first release, install from GitHub: `npm i github:anandprivate06/mendjson`. The CLI command is `mendjson`.
 
 ## Why
 
@@ -30,7 +30,7 @@ It is provider-agnostic: no SDK dependency, no network access, no telemetry.
 ## Install
 
 ```sh
-npm install @anandprivate06/llm-json-fix
+npm install mendjson
 # optional, only if you want to validate with Zod schemas
 npm install zod
 ```
@@ -41,7 +41,7 @@ Requires Node.js 20 or later. ESM only. The only runtime dependency is [`ajv`](h
 ## 60-second quickstart
 
 ```ts
-import { repairJson, parseWithSchema, withRetry } from "@anandprivate06/llm-json-fix";
+import { repairJson, parseWithSchema, withRetry } from "mendjson";
 
 // 1. Repair
 const { value, repairs, complete } = repairJson('{"title": "Fix login", "tags": ["auth",');
@@ -177,7 +177,7 @@ never mutated.
 Render structured output while it streams:
 
 ```ts
-import { PartialJsonParser, streamPartialJson } from "@anandprivate06/llm-json-fix";
+import { PartialJsonParser, streamPartialJson } from "mendjson";
 
 const p = new PartialJsonParser<{ title?: string; steps?: string[] }>();
 p.push('{"title": "Onboard'); // p.value => { title: "Onboard" }
@@ -194,11 +194,11 @@ time per push), which is fine for typical responses.
 ## CLI
 
 ```sh
-llm-json-fix [file] [--schema schema.json] [--compact] [--repairs] [--partial] [--max-length n]
+mendjson [file] [--schema schema.json] [--compact] [--repairs] [--partial] [--max-length n]
 
-echo "{a: 1, b: [True,],}" | llm-json-fix --compact      # {"a":1,"b":[true]}
-llm-json-fix reply.txt --schema task.schema.json          # exit code 2 if invalid
-llm-json-fix reply.txt --repairs                          # list repairs on stderr
+echo "{a: 1, b: [True,],}" | mendjson --compact      # {"a":1,"b":[true]}
+mendjson reply.txt --schema task.schema.json          # exit code 2 if invalid
+mendjson reply.txt --repairs                          # list repairs on stderr
 ```
 
 Exit codes: `0` ok, `1` could not repair or bad usage, `2` schema validation failed.

@@ -1,5 +1,5 @@
 {
-  "name": "@anandprivate06/llm-json-fix",
+  "name": "mendjson",
   "version": "0.1.0",
   "description": "Repair, validate and re-prompt for broken JSON produced by LLMs. Extracts JSON from prose and markdown fences, fixes common syntax errors and truncation, validates with JSON Schema (ajv) or Zod, and retries with precise fix-up prompts.",
   "keywords": [
@@ -29,7 +29,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "llm-json-fix": "dist/cli.js"
+    "mendjson": "dist/cli.js"
   },
   "files": [
     "dist",

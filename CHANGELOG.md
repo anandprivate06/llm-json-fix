@@ -18,6 +18,6 @@ All notable changes to this project are documented here. The format follows
   messages.
 - `parsePartialJson()`, `PartialJsonParser`, `streamPartialJson()`: best-effort partial values while
   output streams.
-- `llm-json-fix` CLI with `--schema`, `--compact`, `--repairs`, `--partial`.
+- `mendjson` CLI with `--schema`, `--compact`, `--repairs`, `--partial`.
 - Input-size and nesting-depth limits; `__proto__` keys cannot change prototypes.
 - Linear-time JSON extraction with a bracket-depth cap (guards against crafted input).

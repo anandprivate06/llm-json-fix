@@ -71,7 +71,7 @@ describe("runCli", () => {
     expect(bad.err()).toContain("Unknown option --nope");
     const help = io("");
     expect(await runCli(["--help"], help.cli)).toBe(0);
-    expect(help.out()).toContain("Usage: llm-json-fix");
+    expect(help.out()).toContain("Usage: mendjson");
     const v = io("");
     expect(await runCli(["-v"], v.cli, "1.2.3")).toBe(0);
     expect(v.out()).toBe("1.2.3\n");

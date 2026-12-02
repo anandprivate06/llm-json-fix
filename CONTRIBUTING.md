@@ -1,4 +1,4 @@
-# Contributing to llm-json-fix
+# Contributing to mendjson
 
 Thanks for helping! Bug reports with a real (anonymized) model output are the most useful
 contribution, followed by new test fixtures and focused fixes.

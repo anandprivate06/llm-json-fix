@@ -18,7 +18,7 @@ runCli(process.argv.slice(2), nodeIO(), version()).then(
     process.exitCode = code;
   },
   (err: unknown) => {
-    process.stderr.write(`llm-json-fix: ${err instanceof Error ? err.message : String(err)}\n`);
+    process.stderr.write(`mendjson: ${err instanceof Error ? err.message : String(err)}\n`);
     process.exitCode = 1;
   },
 );

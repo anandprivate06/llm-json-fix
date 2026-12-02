@@ -10,7 +10,7 @@ repairJson("Sure! ```json\n{name: 'Ada', admin: True, tags: ['x',],\n```").value
 ````
 
 > Package name: `@anandprivate06/llm-json-fix` (the unscoped name `llm-json-fix` is already taken on npm).
-> Availability of the scoped name is **[to verify before publishing]**. The CLI command is `llm-json-fix`.
+> Not published to npm yet; until the first release, install from GitHub: `npm i github:anandprivate06/llm-json-fix`. The CLI command is `llm-json-fix`.
 
 ## Why
 
